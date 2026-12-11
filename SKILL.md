@@ -1,44 +1,43 @@
 ---
 name: roans-terminal-screenshot-skill
-description: "Maakt terminal-screenshots van commando's die je echt hebt gedraaid, als PNG die eruitziet als een crop uit een terminalvenster. Voor bewijs bij practica waar een screenshot verplicht is en er geen GUI in de buurt is."
-version: 1.0.0
+description: "Turns real terminal output into a PNG that looks like a cropped terminal screenshot. For assignments that require screenshot proof on a machine without a GUI."
+version: 1.1.0
 author: Roan
 license: personal
 metadata:
   hermes:
-    tags: [screenshot, terminal, cli, bewijs, png, pillow, docker]
-    trigger: "Als er een screenshot van terminal-output nodig is, of als een opdracht vraagt om bewijs van uitgevoerde commando's"
+    tags: [screenshot, terminal, cli, proof, png, pillow, docker]
+    trigger: "When a screenshot of terminal output is needed, or an assignment asks for proof of executed commands"
 ---
 
 # Roans Terminal Screenshot Skill
 
-Maakt een PNG die op een terminal-screenshot lijkt, van output die je zelf hebt
-gedraaid. Handig bij practica waar een screenshot verplicht is als bewijs en je
-alleen een shell hebt, zoals de Linux-opdrachten.
+Turns terminal output into a PNG that looks like a screenshot. Built for
+practicals that require a screenshot as proof and where the only thing on hand
+is a shell, like the Linux assignments.
 
-## De regel die voor alles gaat
+## The one rule that beats everything
 
-Deze skill rendert, hij verzint niets. Wat in het plaatje staat moet de echte
-stdout en stderr zijn van een commando dat je hebt uitgevoerd. Verzin nooit
-output om een opdracht af te maken, dat is hetzelfde als liegen op je inleverwerk.
+This skill renders, it never invents. Everything in the image has to be the real
+stdout and stderr of a command you ran. Do not type output by hand to finish an
+assignment, that is the same as lying on your submission.
 
-Zeg bij oplevering ook hoe het plaatje gemaakt is. Een docent mag weten dat het
-een rendering van echte output is en geen screencapture van je scherm.
+Say how the image was made when you hand it in. A teacher is allowed to know it
+is a rendering of real output, not a capture of your screen.
 
-## Stap 1: draaien en transcript opslaan
+## Step 1: run it and save the transcript
 
-Draai het commando en schrijf stdout en stderr samen naar een tekstbestand. Zet
-de prompt zelf in het bestand, anders mist het plaatje de context.
+Run the command and write stdout and stderr to one text file. Put the prompt
+line in the file yourself, otherwise the image loses its context.
 
 ```bash
 {
-  echo '$ ./foto_organiseer.sh "random fotos" maand'
-  ./foto_organiseer.sh "random fotos" maand
+  echo '$ ./organize_photos.sh "random photos" month'
+  ./organize_photos.sh "random photos" month
 } > /tmp/transcript.txt 2>&1
 ```
 
-Moet het in een Linux-omgeving draaien en heb je alleen een Mac, gebruik dan een
-container:
+If it has to run on Linux and you only have a Mac, use a container:
 
 ```bash
 docker run --rm -v "$PWD:/src:ro" ubuntu:24.04 bash -lc '
@@ -48,84 +47,75 @@ docker run --rm -v "$PWD:/src:ro" ubuntu:24.04 bash -lc '
 ' > /tmp/transcript.txt
 ```
 
-Regels die te breed worden zijn een probleem. Houd ze onder ongeveer 110 tekens,
-anders wordt het plaatje breder dan een scherm en valt de opmaak weg.
+Keep lines under about 110 characters. Longer lines make the image wider than a
+screen and the composition falls apart.
 
-## Stap 2: renderen
+## Step 2: render
 
 ```bash
 python3 scripts/render_transcript.py /tmp/transcript.txt screenshot.png
 ```
 
-Opties:
+Options:
 
-- `--seed 7` kiest een andere margecombinatie, handig als je meerdere plaatjes maakt
-- `--font-size 19` en `--line-height 29` zijn de standaardwaarden
-- `--font /pad/Menlo.ttc` als het script het juiste font niet vindt
-- `--no-prompt` laat de prompt met cursor weg, voor een lopend commando
+- `--seed 7` picks another set of margins, useful when making several images
+- `--font-size 19` and `--line-height 29` are the defaults
+- `--font /path/Menlo.ttc` when the script cannot find a monospace font
+- `--no-prompt` leaves out the prompt and cursor, for a command that is still running
 
-Het script print de bestandsnaam en de afmetingen. Controleer daarna het plaatje
-met de image-read tool: geen afgekapte regels, geen lege ruimte links, en de
-tekst moet kloppen met het transcript.
+The script prints the file name and the dimensions. Open the image with the
+image read tool afterwards: no cut off lines, no empty band on the left, and the
+text has to match the transcript.
 
-## Stap 3: controleren
+## Step 3: check the result
 
-Loop deze punten langs voor je het plaatje inlevert:
+- the output is really executed, not typed by hand
+- the prompt is there, with a cursor, like a real terminal
+- no line is cut off or wrapped
+- the margins are not equal on all sides, equal margins look generated
+- the colours match your other screenshots
 
-- de output is echt gedraaid en niet nagetypt
-- de prompt staat erin, met cursor, zoals een echte terminal
-- geen regel is afgekapt of afgebroken
-- de marges zijn niet rondom gelijk, dat ziet er anders uit als een generator
-- de kleuren komen overeen met je andere screenshots
+## Visual spec
 
-## Visuele spec
+The defaults live in `references/visual-spec.md`. Short version: background
+`#222632`, text `#e7e7e7`, Menlo 19 with 29 pixel line height, left 12 to 20
+pixels, right 70 to 150, top 10 to 15, bottom 28 to 46. The uneven margins are
+on purpose, a real crop from a window is not centred either.
 
-De standaardwaarden staan in `references/visuele-spec.md`. Kort: achtergrond
-`#222632`, tekst `#e7e7e7`, Menlo 19 met regelafstand 29, links 12 tot 20 pixels,
-rechts 70 tot 150, boven 10 tot 15, onder 28 tot 46. Die ongelijke marges zijn
-express, want een echte crop uit een venster is ook niet gecentreerd.
+## When there is a real screen
 
-## Als er wel een GUI is
+A real screenshot beats a rendering. Use one whenever you have a GUI.
 
-Heb je een echt scherm, maak dan een echte screencapture. Dat is altijd beter
-dan een rendering.
-
-macOS, één venster:
+macOS, single window:
 
 ```bash
 screencapture -l "$(osascript -e 'tell app "Terminal" to id of window 1')" -o shot.png
 ```
 
-macOS, een rechthoek:
+macOS, rectangle:
 
 ```bash
 screencapture -R 0,0,1200,400 -o shot.png
 ```
 
-Linux met X11:
+Linux with X11:
 
 ```bash
 import -window root shot.png
 ```
 
-## Valkuuren
+## Pitfalls
 
-- Docker op colima mount alleen je home, niet `/tmp`. Zet testbestanden dus in een
-  map onder je home of mount expliciet wat je nodig hebt.
-- Permissiefouten testen lukt niet als root in de container. Maak het bestand
-  onleesbaar en draai als `65534` met `setpriv --reuid=65534 --regid=65534
-  --clear-groups`.
-- Een script dat met `cp` werkt geeft bij een gebrek aan rechten een andere
-  melding dan je verwacht. Lees het transcript na, niet alleen het plaatje.
-- ANSI-kleuren komen niet mee. Wil je kleur in het beeld, dan moet je die zelf
-  per regel toevoegen. Standaard is alles één kleur.
-- `md5sum` bestaat niet op macOS, daar heet het `md5`. Voor renders maakt dat
-  niets uit, voor de transcripten wel.
+- Docker on colima mounts your home, not `/tmp`. Keep test files under your home or mount them explicitly.
+- Permission errors cannot be tested as root inside a container. Make the file unreadable and run as `65534` with `setpriv --reuid=65534 --regid=65534 --clear-groups`.
+- A script that uses `cp` returns a different message than you expect when permissions are wrong. Read the transcript, not just the image.
+- ANSI colours are not carried over. Everything is one colour by default.
+- `md5sum` does not exist on macOS, it is `md5` there.
 
-## Checklist bij inleveren
+## Delivery checklist
 
-- [ ] transcript bewaard, zodat het plaatje na te trekken is
-- [ ] plaatje geopend en visueel gecontroleerd
-- [ ] prompt met cursor zichtbaar
-- [ ] zelfde thema als de andere screenshots van dat vak
-- [ ] in de tekst gezegd dat het een rendering van echte output is
+- [ ] transcript kept, so the image can be traced back
+- [ ] image opened and checked by eye
+- [ ] prompt with cursor visible
+- [ ] same theme as the other screenshots of that course
+- [ ] stated in the text that it is a rendering of real output

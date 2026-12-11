@@ -1,18 +1,18 @@
 # Roans Terminal Screenshot Skill
 
-Een skill die van terminal-output een PNG maakt die op een screenshot lijkt.
+Turns terminal output into a PNG that looks like a screenshot.
 
-Gebruikt voor practicumverslagen waar een screenshot verplicht is als bewijs,
-zoals de Linux-opdrachten. De output in het plaatje is altijd echt gedraaid, het
-script rendert alleen.
+Used for practical reports that require screenshot proof, like the Linux
+assignments. The output in the image is always really executed, the script only
+renders it.
 
-## Inhoud
+## Contents
 
-- `SKILL.md` - de skill zelf, met de werkwijze en de regels
-- `scripts/render_transcript.py` - transcript naar PNG
-- `references/visuele-spec.md` - kleuren, font, marges en waarom
+- `SKILL.md` - the skill itself, with the workflow and the rules
+- `scripts/render_transcript.py` - transcript to PNG
+- `references/visual-spec.md` - colours, font, margins and why
 
-## Snel gebruiken
+## Quick use
 
 ```bash
 {
@@ -23,9 +23,9 @@ script rendert alleen.
 python3 scripts/render_transcript.py /tmp/transcript.txt shot.png
 ```
 
-Vereist Python 3 en Pillow.
+Requires Python 3 and Pillow.
 
-## Wat het niet doet
+## What it does not do
 
-Het script draait je commando's niet en verzint geen output. Dat blijft handwerk,
-juist omdat het bewijs moet zijn.
+The script does not run your commands and it does not invent output. That stays
+manual work, precisely because the point is proof.
